@@ -1,0 +1,147 @@
+/* ============================================================================
+   OBSIDIAN — tokens.
+   ----------------------------------------------------------------------------
+   The only file in a project permitted to contain a colour value.
+
+   SCOPING. Declared on :root, which is right when the whole app is Obsidian.
+   To introduce it alongside an existing system, swap the selector for an
+   attribute scope and put that attribute on a wrapper element:
+
+       [data-theme='obsidian'] { … }        <div data-theme="obsidian">
+
+   Every name is prefixed `--ob-` so a token can never be read by accident from
+   outside the scope.
+
+   FONTS. `--ob-font` / `--ob-font-mono` expect Geist and Geist Mono to be
+   loaded as CSS variables. With next/font:
+
+       import { Geist, Geist_Mono } from 'next/font/google';
+       const geist = Geist({ subsets: ['latin'], variable: '--font-geist', display: 'swap' });
+       const mono  = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono', display: 'swap' });
+       <html className={`${geist.variable} ${mono.variable}`}>
+
+   Substitutes if Geist is unavailable, in order: Instrument Sans, Schibsted
+   Grotesk, Onest. Avoid Inter — too neutral to carry weight-400 display type.
+   ============================================================================ */
+
+:root {
+  /* --- Surfaces — four levels ------------------------------------------
+     Note the direction: --ob-void is DARKER than the canvas. With no shadows
+     in the system, "recessed" and "elevated" are both lightness steps, and a
+     hero band reading darker than the page is what makes content float. */
+  --ob-canvas: #0a0a0b;
+  --ob-void: #060607;
+  --ob-surface: #101012;
+  --ob-raised: #17171b;
+
+  /* --- Hairlines — the structural line work.
+     --ob-hairline is the most-used value in the system: it IS the layout. */
+  --ob-hairline: #232326;
+  --ob-hairline-strong: #34343c;
+  --ob-hairline-accent: rgba(45, 127, 249, 0.42);
+
+  /* --- Text — three levels and a dim.
+     Body copy is --ob-muted, never --ob-text. The contrast between a white
+     headline and grey prose is doing real work. */
+  --ob-text: #f4f4f5;
+  --ob-muted: #8a8a93;
+  --ob-dim: #5b5b64;
+  --ob-on-accent: #ffffff;
+
+  /* --- Accent — one hue, three jobs: primary action, verification,
+     live/active. Nothing else in the system is allowed to be blue. */
+  --ob-accent: #2d7ff9;
+  --ob-accent-bright: #5c9dff;
+  --ob-accent-wash: rgba(45, 127, 249, 0.12);
+  --ob-accent-ring: rgba(45, 127, 249, 0.3);
+  --ob-accent-glow: rgba(45, 127, 249, 0.4);
+
+  /* --- Discard. There is no red in this system: a rejected thing is a
+     non-event, not an error. It goes grey and leaves. */
+  --ob-discard: #4a4a52;
+
+  /* --- Washes */
+  --ob-hover-wash: rgba(244, 244, 245, 0.04);
+  --ob-scrim: rgba(6, 6, 7, 0.72);
+
+  /* --- Fonts */
+  --ob-font: var(--font-geist), "Geist", ui-sans-serif, system-ui, sans-serif;
+  --ob-font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  /* --- Type scale — authority from scale and negative tracking, not weight.
+
+     Sixteen steps in four tiers, and there is no seventeenth: a size that is
+     not one of these is a bug. The four steps below marked NEW are the ones a
+     scale of this shape always turns out to need — omit them and they come
+     back as hardcoded 15px/17px/19px values scattered through the recipes,
+     which is exactly how a set of screens stops looking like one system. */
+
+  /* Display tier — sans, weight 400, hard negative tracking. Headings only. */
+  --ob-display: clamp(58px, 7.2vw, 104px);
+  --ob-h1: clamp(42px, 4.6vw, 68px);
+  --ob-h2: clamp(30px, 3vw, 44px);
+  --ob-h3: 23px;
+  --ob-lead: 21px;
+
+  /* Text tier — sans, weight 400, --ob-tracking-snug. */
+  --ob-sub: 18px; /* NEW: the step between body and lead */
+  --ob-body: 16px;
+  --ob-sm: 14px;
+  --ob-xs: 13px; /* NEW: the dense step */
+
+  /* Meta tier — mono, weight 500, --ob-tracking-meta, uppercase.
+     The two below 12px are for labels sitting INSIDE another element. Never
+     set a line that has to be read at 10 or 11px. */
+  --ob-meta: 12px;
+  --ob-meta-sm: 11px; /* NEW */
+  --ob-meta-xs: 10px; /* NEW */
+
+  /* Figure numerals — mono, weight 400, --ob-tracking-fig, leading 1.
+     A separate tier because a number is not a heading: mono so digits are
+     tabular, and never the display tier's tracking. */
+  --ob-fig-xl: clamp(40px, 4vw, 56px);
+  --ob-fig-lg: 44px;
+  --ob-fig-md: 33px;
+  --ob-fig-sm: 28px;
+
+  /* Tracking. The slight negative on body is deliberate — it keeps the UI
+     feeling related to the headline. Do not push past -0.02em. */
+  --ob-tracking-display: -0.035em;
+  --ob-tracking-h1: -0.03em;
+  --ob-tracking-h2: -0.025em;
+  --ob-tracking-snug: -0.015em;
+  --ob-tracking-fig: -0.02em;
+  --ob-tracking-meta: 0.1em;
+
+  /* Leading — seven values, and no eighth. A stray 1.55 or 1.65 in a recipe
+     is how one size ends up rendering at four different leadings on a single
+     page, with every individual screen still looking fine. */
+  --ob-leading-display: 0.98; /* display only */
+  --ob-leading-flat: 1; /* figure numerals, single-line buttons */
+  --ob-leading-tight: 1.08; /* h1, h2 */
+  --ob-leading-snug: 1.25; /* h3, sub-lead headings */
+  --ob-leading-meta: 1.4; /* the mono meta layer */
+  --ob-leading-lead: 1.5; /* leads, dense rows, table cells */
+  --ob-leading-body: 1.6; /* running prose */
+
+  /* Weight — 400 everywhere is the point. 500 is the mono metadata layer only. */
+  --ob-weight: 400;
+  --ob-weight-meta: 500;
+
+  /* --- Radius — architectural, not soft. Only buttons are pills. */
+  --ob-r-tag: 4px;
+  --ob-r-card: 10px;
+  --ob-r-lg: 16px;
+  --ob-r-pill: 999px;
+
+  /* --- Motion. One easing curve in the whole system. */
+  --ob-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ob-fast: 180ms;
+  --ob-base: 320ms;
+  --ob-enter: 900ms;
+
+  /* --- Layout */
+  --ob-container: 1200px;
+  --ob-gutter: 40px;
+  --ob-section-gap: 160px;
+}

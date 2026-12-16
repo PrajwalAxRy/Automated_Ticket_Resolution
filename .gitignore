@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+
+# Runtime state: SQLite, per-run logs, and the per-run git worktrees.
+# Worktrees in particular must never be committed -- each is ~1.1 G.
+data/

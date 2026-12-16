@@ -1,0 +1,111 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>trace spine — M2 gate</title>
+<link rel="stylesheet" href="/static/bench.css">
+<style>
+  :root { color-scheme: light; }
+  body { background:var(--bx-paper); color:var(--bx-muted); font:13px/1.5 var(--bx-font-mono);
+         margin:0; padding:24px 28px; }
+  h1 { font:600 22px/1.2 var(--bx-font); letter-spacing:-.02em; margin:0 0 4px; }
+  .sub { color:var(--bx-dim); margin-bottom:18px; }
+  button { background:transparent; color:var(--bx-accent); border:1px solid var(--bx-rule); padding:7px 14px;
+           font:inherit; cursor:pointer; }
+  button:hover { border-color:var(--bx-accent); }
+  .bar { display:flex; gap:10px; align-items:center; border-bottom:1px solid var(--bx-rule);
+         padding-bottom:14px; margin-bottom:14px; }
+  .dot { width:7px; height:7px; border-radius:50%; background:var(--bx-discard); display:inline-block; }
+  .dot.live { background:var(--bx-accent); animation:p 1.2s ease-in-out infinite; }
+  @keyframes p { 50% { opacity:.25 } }
+  table { border-collapse:collapse; width:100%; }
+  td { border-bottom:1px solid var(--bx-rule); padding:4px 10px 4px 0; vertical-align:top; }
+  td.seq { color:var(--bx-dim); width:52px; text-align:right; }
+  td.type { width:150px; }
+  td.phase { width:110px; color:var(--bx-dim); }
+  td.data { color:var(--bx-muted); word-break:break-word; }
+  .replayed td.seq { color:var(--bx-accent); }
+  .t-divergence td.type { color:var(--bx-ink); }
+  .t-tool-denied td.type { color:var(--bx-dim); }
+  .t-run-done td.type, .t-verdict td.type { color:var(--bx-accent); }
+  code { color:var(--bx-dim); }
+</style>
+
+<h1>Trace spine</h1>
+<div class="sub">M2 gate — start a run, then <b>refresh the browser mid-stream</b>.
+  Full history must replay (blue seq numbers) and streaming must continue.</div>
+
+<div class="bar">
+  <button id="start">Start fake run</button>
+  <button id="cancel">Cancel</button>
+  <span class="dot" id="dot"></span>
+  <span id="status">idle</span>
+  <span id="meta" style="color:var(--bx-dim)"></span>
+</div>
+
+<table><tbody id="rows"></tbody></table>
+
+<script>
+const API = location.origin;
+const params = new URLSearchParams(location.search);
+let runId = params.get('run');
+let replaying = true, count = 0;
+
+const $rows = document.getElementById('rows');
+const $status = document.getElementById('status');
+const $dot = document.getElementById('dot');
+const $meta = document.getElementById('meta');
+
+function row(ev, isReplay) {
+  const tr = document.createElement('tr');
+  tr.className = 't-' + ev.type.replace(/\./g, '-') + (isReplay ? ' replayed' : '');
+  const d = JSON.stringify(ev.data);
+  tr.innerHTML = `<td class="seq">${ev.seq ?? '·'}</td>`
+    + `<td class="type">${ev.type}</td>`
+    + `<td class="phase">${ev.phase ?? ''}</td>`
+    + `<td class="data"></td>`;
+  tr.lastChild.textContent = d.length > 220 ? d.slice(0, 220) + '…' : d;
+  $rows.appendChild(tr);
+  window.scrollTo(0, document.body.scrollHeight);
+}
+
+function connect(id) {
+  runId = id;
+  history.replaceState({}, '', '?run=' + id);
+  $status.textContent = 'connecting ' + id;
+
+  // Fresh page load -> no Last-Event-ID -> the server replays from seq 0 out of
+  // SQLite. That IS the refresh test: everything below comes from the DB.
+  const es = new EventSource(`${API}/api/runs/${id}/events`);
+
+  es.onopen = () => { $dot.className = 'dot live'; $status.textContent = 'streaming'; };
+  es.onerror = () => { $dot.className = 'dot'; $status.textContent = 'disconnected'; };
+
+  // Named events: subscribe to every type we know about, plus a catch-all.
+  const types = ['run.created','run.state','run.done','run.error','phase.start','phase.end',
+    'agent.text','agent.thinking','agent.delta','tool.use','tool.result','tool.denied',
+    'proc.line','fingerprint','divergence','verdict','artifact','cost'];
+  for (const t of types) {
+    es.addEventListener(t, e => {
+      const ev = JSON.parse(e.data);
+      row(ev, replaying);
+      count++;
+      $meta.textContent = `${count} events`;
+      if (ev.type === 'run.done' || ev.type === 'run.error') {
+        $dot.className = 'dot'; $status.textContent = 'finished — ' + ev.type; es.close();
+      }
+    });
+  }
+  // The ": subscribed" comment frame marks the end of DB replay. Everything
+  // after it is live, which is what the blue/grey seq colouring shows.
+  setTimeout(() => { replaying = false; }, 400);
+}
+
+document.getElementById('start').onclick = async () => {
+  $rows.innerHTML = ''; count = 0; replaying = false;
+  const r = await fetch(`${API}/api/dev/fake-run`, { method: 'POST' }).then(r => r.json());
+  connect(r.run_id);
+};
+document.getElementById('cancel').onclick = () =>
+  runId && fetch(`${API}/api/runs/${runId}/cancel`, { method: 'POST' });
+
+if (runId) connect(runId);
+</script>

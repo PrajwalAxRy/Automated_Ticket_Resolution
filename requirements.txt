@@ -1,0 +1,13 @@
+# Autonomous Digital Development Engineer — pinned runtime deps.
+#
+# Pinned, not floating: the demo has to behave on stage exactly as it behaved in
+# rehearsal. Bump deliberately, never incidentally.
+#
+# External binaries this project also depends on (not pip-installable):
+#   claude CLI  2.1.251   — the agent runtime the SDK shells out to
+#   gh          >= 2.45    — fork remote + PR creation
+#   git         >= 2.34    — worktree isolation
+
+claude-agent-sdk==0.2.148
+fastapi==0.115.6
+uvicorn[standard]==0.34.0

@@ -1,0 +1,284 @@
+/* ============================================================================
+   Operator surfaces, built on the Obsidian recipes.
+   ----------------------------------------------------------------------------
+   No colour value appears here that is not an --ob-* token.
+
+   The system's "one accent, three jobs" maps unusually cleanly onto this
+   product, so it is worth naming every blue thing on screen out loud:
+
+     ACTION        the Fix button, the Analyze button, Approve-and-publish
+     VERIFICATION  the `verified` chip, the oracle-green figure, a divergence
+                   marker's accent border when a claim was confirmed
+     LIVE          the streaming pulse dot, the running phase in the rail
+
+   Two things that are deliberately NOT blue:
+     - Failure and rejection are --ob-discard grey. A ticket the agent declines
+       is a non-event, not an error, and red would make it feel like the
+       operator's fault.
+     - The demo-shortcut disclosure is a hairline + dim mono chip. It is neither
+       an action nor a verification, so it must not borrow the accent.
+   ============================================================================ */
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--ob-canvas);
+  color: var(--ob-muted);
+  font-family: var(--ob-font);
+  font-size: var(--ob-body);
+  font-weight: var(--ob-weight);
+  letter-spacing: var(--ob-tracking-snug);
+  line-height: var(--ob-leading-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: var(--ob-accent-wash); color: var(--ob-text); }
+
+/* --- shell ---------------------------------------------------------------- */
+
+.shell { min-height: 100vh; display: flex; flex-direction: column; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; gap: 20px;
+  padding: 14px var(--ob-gutter);
+  border-bottom: 1px solid var(--ob-hairline);
+  background: var(--ob-void);
+}
+.topbar .mark {
+  font-size: var(--ob-sub); color: var(--ob-text);
+  letter-spacing: var(--ob-tracking-snug); line-height: var(--ob-leading-snug);
+}
+.topbar .spacer { flex: 1; }
+
+.view { display: none; }
+.view[data-active="true"] { display: block; }
+
+.pad { padding-block: 72px; }
+.pad-sm { padding-block: 40px; }
+
+/* --- readiness panel ------------------------------------------------------ */
+
+.ready {
+  display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center;
+  padding: 14px 0;
+}
+.ready-item { display: flex; align-items: center; gap: 8px; }
+.led {
+  width: 7px; height: 7px; border-radius: 50%; flex: none;
+  background: var(--ob-discard);
+}
+/* VERIFICATION: a green light here means a precondition was actually checked. */
+.led[data-ok="true"] { background: var(--ob-accent); }
+
+/* --- intake --------------------------------------------------------------- */
+
+.overrides { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+.field {
+  display: flex; align-items: center; gap: 10px;
+  border: 1px solid var(--ob-hairline); border-radius: var(--ob-r-card);
+  background: var(--ob-surface); padding: 8px 14px;
+}
+.field:focus-within {
+  border-color: var(--ob-hairline-accent);
+  box-shadow: 0 0 0 4px var(--ob-accent-wash);
+}
+.field label {
+  font-family: var(--ob-font-mono); font-size: var(--ob-meta-sm);
+  font-weight: var(--ob-weight-meta); letter-spacing: var(--ob-tracking-meta);
+  text-transform: uppercase; color: var(--ob-dim); line-height: var(--ob-leading-meta);
+}
+.field input {
+  border: 0; background: transparent; color: var(--ob-text);
+  font-family: var(--ob-font); font-size: var(--ob-sm);
+  letter-spacing: var(--ob-tracking-snug); line-height: var(--ob-leading-lead);
+  outline: none; min-width: 190px;
+}
+
+/* --- queue: hairline-separated rows --------------------------------------- */
+
+.rows { border-top: 1px solid var(--ob-hairline); }
+.row {
+  display: grid; grid-template-columns: 130px 1fr 64px 150px auto;
+  gap: 20px; align-items: center;
+  padding: 16px 0; border-bottom: 1px solid var(--ob-hairline);
+  transition: background var(--ob-fast) var(--ob-ease);
+}
+.row:hover { background: var(--ob-hover-wash); }
+.row-summary {
+  color: var(--ob-text); font-size: var(--ob-sm);
+  line-height: var(--ob-leading-lead);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.row-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.row[data-discarded="true"] .row-summary { color: var(--ob-discard); }
+
+.sev {
+  font-family: var(--ob-font-mono); font-size: var(--ob-fig-sm);
+  font-weight: var(--ob-weight); letter-spacing: var(--ob-tracking-fig);
+  line-height: var(--ob-leading-flat); color: var(--ob-text);
+  font-variant-numeric: tabular-nums;
+}
+.sev-max {
+  font-size: var(--ob-meta); color: var(--ob-dim);
+  font-weight: var(--ob-weight-meta); letter-spacing: var(--ob-tracking-meta);
+}
+
+/* Verdict chips. Only FIXABLE is allowed near the accent, and only because a
+   reproduced-and-in-scope verdict IS a verification result. */
+.chip-fixable { border-color: var(--ob-hairline-accent); color: var(--ob-accent); }
+.chip-blocked { color: var(--ob-discard); border-color: var(--ob-hairline); }
+
+/* --- run: sticky-left rail, scrolling-right trace ------------------------- */
+
+.run-grid { display: grid; grid-template-columns: 300px 1fr; gap: 48px; align-items: start; }
+.rail { position: sticky; top: 88px; }
+.rail-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid var(--ob-hairline);
+  color: var(--ob-dim);
+  font-family: var(--ob-font-mono); font-size: var(--ob-meta);
+  font-weight: var(--ob-weight-meta); letter-spacing: var(--ob-tracking-meta);
+  text-transform: uppercase; line-height: var(--ob-leading-meta);
+}
+.rail-item[data-status="ok"] { color: var(--ob-text); }
+.rail-item[data-status="running"] { color: var(--ob-accent); }   /* LIVE */
+.rail-item[data-status="failed"] { color: var(--ob-discard); }
+.rail-num { color: var(--ob-dim); min-width: 18px; }
+
+.trace {
+  border: 1px solid var(--ob-hairline); border-radius: var(--ob-r-card);
+  background: var(--ob-surface); overflow: hidden;
+}
+.trace-body { max-height: 62vh; overflow-y: auto; }
+.ev {
+  display: grid; grid-template-columns: 96px 1fr; gap: 16px;
+  padding: 9px 16px; border-bottom: 1px solid var(--ob-hairline);
+}
+.ev:last-child { border-bottom: 0; }
+.ev-kind {
+  font-family: var(--ob-font-mono); font-size: var(--ob-meta-sm);
+  font-weight: var(--ob-weight-meta); letter-spacing: var(--ob-tracking-meta);
+  text-transform: uppercase; color: var(--ob-dim); line-height: var(--ob-leading-meta);
+}
+.ev-text {
+  color: var(--ob-muted); font-size: var(--ob-xs);
+  line-height: var(--ob-leading-lead); word-break: break-word;
+  white-space: pre-wrap;
+}
+.ev-text.mono { font-family: var(--ob-font-mono); letter-spacing: 0; }
+.ev[data-kind="tool.denied"] .ev-kind,
+.ev[data-kind="tool.denied"] .ev-text { color: var(--ob-discard); }
+.ev[data-kind="agent.text"] .ev-text { color: var(--ob-text); }
+.ev[data-kind="divergence"] { background: var(--ob-raised); }
+
+/* --- verdict + divergence panels ------------------------------------------ */
+
+.panels { display: grid; gap: 20px; margin-top: 28px; }
+
+.div-item {
+  display: grid; grid-template-columns: 150px 1fr; gap: 18px;
+  padding: 14px 0; border-top: 1px solid var(--ob-hairline);
+}
+.div-field {
+  font-family: var(--ob-font-mono); font-size: var(--ob-meta);
+  font-weight: var(--ob-weight-meta); letter-spacing: var(--ob-tracking-meta);
+  text-transform: uppercase; color: var(--ob-dim); line-height: var(--ob-leading-meta);
+}
+.claimed { color: var(--ob-discard); text-decoration: line-through; }
+.observed { color: var(--ob-text); }
+.quote {
+  margin-top: 6px; padding-left: 12px;
+  border-left: 1px solid var(--ob-hairline); color: var(--ob-dim);
+  font-size: var(--ob-xs); line-height: var(--ob-leading-lead);
+}
+
+pre.log {
+  margin: 0; padding: 16px; max-height: 300px; overflow: auto;
+  background: var(--ob-void); color: var(--ob-muted);
+  font-family: var(--ob-font-mono); font-size: var(--ob-xs);
+  line-height: var(--ob-leading-lead); white-space: pre-wrap;
+}
+
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+.stat { padding: 20px 0; border-top: 1px solid var(--ob-hairline); }
+.stat-v {
+  font-family: var(--ob-font-mono); font-size: var(--ob-fig-md);
+  font-weight: var(--ob-weight); letter-spacing: var(--ob-tracking-fig);
+  line-height: var(--ob-leading-flat); color: var(--ob-text);
+  font-variant-numeric: tabular-nums;
+}
+.stat-k {
+  margin-top: 8px;
+  font-family: var(--ob-font-mono); font-size: var(--ob-meta-sm);
+  font-weight: var(--ob-weight-meta); letter-spacing: var(--ob-tracking-meta);
+  text-transform: uppercase; color: var(--ob-dim); line-height: var(--ob-leading-meta);
+}
+
+/* --- report --------------------------------------------------------------- */
+
+.md { color: var(--ob-muted); font-size: var(--ob-body); line-height: var(--ob-leading-body); }
+.md h1 {
+  font-size: var(--ob-h2); font-weight: var(--ob-weight); color: var(--ob-text);
+  letter-spacing: var(--ob-tracking-h2); line-height: var(--ob-leading-tight); margin: 0 0 18px;
+}
+.md h2 {
+  font-size: var(--ob-h3); font-weight: var(--ob-weight); color: var(--ob-text);
+  letter-spacing: var(--ob-tracking-snug); line-height: var(--ob-leading-snug);
+  margin: 34px 0 12px; padding-top: 20px; border-top: 1px solid var(--ob-hairline);
+}
+.md strong { color: var(--ob-text); font-weight: var(--ob-weight); }
+.md code {
+  font-family: var(--ob-font-mono); font-size: var(--ob-xs); color: var(--ob-text);
+}
+.md blockquote {
+  margin: 12px 0; padding-left: 14px; border-left: 1px solid var(--ob-hairline);
+  color: var(--ob-dim); font-size: var(--ob-sm); line-height: var(--ob-leading-lead);
+}
+.md table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+.md th, .md td {
+  text-align: left; padding: 9px 0; border-bottom: 1px solid var(--ob-hairline);
+  font-size: var(--ob-sm); line-height: var(--ob-leading-lead);
+}
+.md th {
+  font-family: var(--ob-font-mono); font-size: var(--ob-meta-sm);
+  font-weight: var(--ob-weight-meta); letter-spacing: var(--ob-tracking-meta);
+  text-transform: uppercase; color: var(--ob-dim);
+}
+.md td:last-child, .md th:last-child { text-align: right; }
+
+textarea.draft {
+  width: 100%; min-height: 190px; resize: vertical;
+  border: 0; background: transparent; color: var(--ob-text);
+  font-family: var(--ob-font); font-size: var(--ob-sm);
+  letter-spacing: var(--ob-tracking-snug); line-height: var(--ob-leading-body);
+  outline: none;
+}
+
+/* Demo-shortcut disclosure: hairline + dim mono. Never blue -- it is neither an
+   action nor a verification, and colouring it would dilute the accent. */
+.disclosure {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid var(--ob-hairline); border-radius: var(--ob-r-tag);
+  padding: 5px 10px; color: var(--ob-dim);
+  font-family: var(--ob-font-mono); font-size: var(--ob-meta-sm);
+  font-weight: var(--ob-weight-meta); letter-spacing: var(--ob-tracking-meta);
+  text-transform: uppercase; line-height: var(--ob-leading-meta);
+}
+
+.stack { display: grid; gap: 14px; }
+.inline { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.right { margin-left: auto; }
+.hide { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@media (max-width: 900px) {
+  .run-grid { grid-template-columns: 1fr; }
+  .rail { position: static; }
+  .row { grid-template-columns: 1fr; gap: 8px; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+}
